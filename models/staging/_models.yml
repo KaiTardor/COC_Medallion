@@ -123,7 +123,7 @@ models:
         description: Id calculado con el cierre UTC y los tags ordenados.
         data_tests: [not_null]
       - name: end_time_key
-        description: Representación canónica del cierre en UTC utilizada para calcular el ID.
+        description: Instante de cierre representado en microsegundos desde la época Unix, utilizado para calcular el ID.
       - name: clan_a_tag
         description: Primer tag al ordenar los dos clanes del enfrentamiento.
       - name: clan_b_tag

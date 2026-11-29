@@ -5,15 +5,15 @@ with source as (
 
 renamed as (
     select
-        record:season::varchar as season,
-        record:group_id::varchar as group_id,
-        record:war_tag::varchar as war_tag,
+        record:season::string as season,
+        record:group_id::string as group_id,
+        record:war_tag::string as war_tag,
         record:round_number::integer as round_number,
         record:payload.teamSize::integer as team_size,
-        record:payload.state::varchar as war_state,
-        record:payload.clan.tag::varchar as clan_tag,
-        record:payload.opponent.tag::varchar as opponent_tag,
-        record:source_path::varchar as source_path,
+        record:payload.state::string as war_state,
+        record:payload.clan.tag::string as clan_tag,
+        record:payload.opponent.tag::string as opponent_tag,
+        record:source_path::string as source_path,
         record:payload as payload
     from source
 ),

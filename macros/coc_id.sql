@@ -3,13 +3,22 @@
 {% macro coc_id(entity, columns) -%}
     case
         when {{ columns | join(' is null or ') }} is null then null
-        else md5_number_lower64(
-            to_json(array_construct(
-                '{{ entity }}'
-                {%- for column in columns %},
-                cast({{ column }} as varchar)
-                {%- endfor %}
-            ))
-        )::number(20, 0)
+        else cast(
+            conv(
+                right(
+                    md5(
+                        to_json(array(
+                            '{{ entity }}'
+                            {%- for column in columns %},
+                            cast({{ column }} as string)
+                            {%- endfor %}
+                        ))
+                    ),
+                    16
+                ),
+                16,
+                10
+            ) as decimal(20, 0)
+        )
     end
 {%- endmacro %}

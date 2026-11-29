@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC ## Conf y parametros
 
@@ -149,11 +153,23 @@ def update_ledger(
     target = DeltaTable.forName(spark, ledger)
 
     target.alias("t").merge(
-        source.alias("s"),
-        "t.file_key = s.file_key"
-    ).whenMatchedUpdateAll(
-    ).whenNotMatchedInsertAll(
-    ).execute()
+    source.alias("s"),
+    "t.file_key = s.file_key"
+).whenMatchedUpdate(
+    set={
+        "rows_loaded": "s.rows_loaded",
+        "status": "s.status",
+        "error_message": "s.error_message",
+        "started_at": """
+            CASE
+                WHEN s.status = 'LOADING' THEN s.started_at
+                ELSE t.started_at
+            END
+        """,
+        "loaded_at": "s.loaded_at",
+    }
+).whenNotMatchedInsertAll(
+).execute()
 
 # COMMAND ----------
 

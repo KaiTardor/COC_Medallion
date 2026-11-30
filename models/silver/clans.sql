@@ -11,7 +11,7 @@ with clan_lists as (
         season,
         try_to_timestamp(
             payload:endTime::string,
-            'yyyyMMdd''T''HHmmss.SSSX'
+            'yyyyMMdd\'T\'HHmmss.SSSX'
         ),
         array(payload:clan, payload:opponent)
     from {{ ref('stg_cwl_wars') }}

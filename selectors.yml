@@ -1,0 +1,113 @@
+selectors:
+  - name: normal_wars_daily
+    description: >
+      Procesamiento diario de guerras normales,
+      cobertura, clanes y métricas analíticas afectadas.
+    definition:
+      union:
+        - method: fqn
+          value: stg_normal_wars
+          indirect_selection: buildable
+
+        - method: fqn
+          value: stg_normal_war_coverage
+          indirect_selection: buildable
+
+        - method: fqn
+          value: clans
+          indirect_selection: buildable
+
+        - method: fqn
+          value: normal_wars
+          indirect_selection: buildable
+
+        - method: fqn
+          value: normal_war_coverage
+          indirect_selection: buildable
+
+        - method: fqn
+          value: dim_clan
+          indirect_selection: buildable
+
+        - method: fqn
+          value: dim_month
+          indirect_selection: buildable
+
+        - method: fqn
+          value: fct_war_results
+          indirect_selection: buildable
+
+        - method: fqn
+          value: war_format_comparison
+          indirect_selection: buildable
+
+  - name: cwl_monthly
+    description: >
+      Procesamiento mensual de CWL, incluyendo grupos,
+      plantillas, participantes, ataques y métricas
+      analíticas compartidas.
+    definition:
+      union:
+        - method: fqn
+          value: stg_groups
+          indirect_selection: buildable
+
+        - method: fqn
+          value: stg_cwl_wars
+          indirect_selection: buildable
+
+        - method: fqn
+          value: cwl_seasons
+          indirect_selection: buildable
+
+        - method: fqn
+          value: leagues
+          indirect_selection: buildable
+
+        - method: fqn
+          value: clans
+          indirect_selection: buildable
+
+        - method: fqn
+          value: players
+          indirect_selection: buildable
+
+        - method: fqn
+          value: cwl_groups
+          indirect_selection: buildable
+
+        - method: fqn
+          value: group_clans
+          indirect_selection: buildable
+
+        - method: fqn
+          value: cwl_roster
+          indirect_selection: buildable
+
+        - method: fqn
+          value: cwl_wars
+          indirect_selection: buildable
+
+        - method: fqn
+          value: cwl_war_clans
+          indirect_selection: buildable
+
+        - method: fqn
+          value: cwl_war_participants
+          indirect_selection: buildable
+
+        - method: fqn
+          value: attacks_defenses
+          indirect_selection: buildable
+
+        - method: path
+          value: models/gold
+          indirect_selection: buildable
+
+  - name: full_pipeline
+    description: >
+      Construcción y validación completa de todos
+      los modelos y tests del proyecto.
+    definition:
+      method: fqn
+      value: "*"

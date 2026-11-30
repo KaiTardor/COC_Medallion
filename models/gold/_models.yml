@@ -395,3 +395,151 @@ models:
               arguments:
                 to: ref('dim_clan')
                 field: id_clan
+  - name: dim_player
+    description: >
+      Dimension de jugadores conocidos a partir de las
+      inscripciones y participaciones en competiciones.
+
+    columns:
+      - name: id_player
+        description: Identificador unico del jugador.
+        data_tests: [not_null, unique]
+
+      - name: player_tag
+        description: Tag del jugador en Clash of Clans.
+        data_tests: [not_null, unique]
+
+      - name: player_name
+        description: Ultimo nombre conocido.
+
+      - name: town_hall_level
+        description: Ultimo nivel de ayuntamiento conocido.
+
+  - name: fct_cwl_player_participation
+    description: >
+      Una fila por jugador alineado en una guerra CWL.
+      Registra participacion, utilizacion de ataques,
+      rendimiento ofensivo y rendimiento defensivo.
+
+    columns:
+      - name: id_participation
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('cwl_war_participants')
+                field: id_participation
+
+      - name: id_player
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: id_player
+
+      - name: id_clan
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_clan')
+                field: id_clan
+
+      - name: id_group
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_cwl_group')
+                field: id_group
+
+      - name: id_cwl_war
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('cwl_wars')
+                field: id_cwl_war
+
+      - name: month_start_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_month')
+                field: month_start_date
+
+      - name: attacks_available
+        description: Ataques permitidos al jugador.
+        data_tests: [not_null]
+
+      - name: attacks_used
+        description: Ataques utilizados por el jugador.
+        data_tests: [not_null]
+
+      - name: attacks_unused
+        description: Ataques disponibles no utilizados.
+        data_tests: [not_null]
+
+  - name: cwl_player_performance
+    description: >
+      Rendimiento individual por jugador, clan y grupo CWL.
+      Incluye jugadores inscritos sin participacion.
+
+    data_tests:
+      - unique_key_columns:
+          arguments:
+            column_names:
+              - id_player
+              - id_clan
+              - id_group
+
+    columns:
+      - name: id_player
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: id_player
+
+      - name: id_clan
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_clan')
+                field: id_clan
+
+      - name: id_group
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_cwl_group')
+                field: id_group
+
+      - name: month_start_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_month')
+                field: month_start_date
+
+      - name: participation_rate_pct
+        description: Porcentaje de guerras del clan disputadas.
+
+      - name: attack_usage_pct
+        description: Porcentaje de ataques disponibles utilizados.
+
+      - name: avg_stars
+        description: Media de estrellas por ataque puntuado.
+
+      - name: avg_destruction_pct
+        description: Media de destruccion por ataque observado.
+
+      - name: triple_rate_pct
+        description: Porcentaje de ataques de tres estrellas.

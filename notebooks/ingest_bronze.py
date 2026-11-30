@@ -17,8 +17,8 @@ from pyspark.sql import functions as F
 from delta.tables import DeltaTable
 
 dbutils.widgets.text("catalog", "dev_coc")
-dbutils.widgets.text("season", "2026-11")
-dbutils.widgets.text("batch", "lote_002")
+dbutils.widgets.text("season", "2026-10")
+dbutils.widgets.text("batch", "lote_001")
 
 catalog = dbutils.widgets.get("catalog")
 season = dbutils.widgets.get("season")
@@ -32,6 +32,9 @@ FILES = {
     "normales": {
         "guerras_normales.ndjson": "normal_wars_raw",
         "normal_war_coverage.ndjson": "normal_war_coverage_raw",
+    },
+    "normal_details": {
+        "normal_war_details.ndjson": "normal_war_details_raw",
     },
 }
 
@@ -102,6 +105,21 @@ for name, metadata in manifest["files"].items():
 
 # MAGIC %md
 # MAGIC ## Gestion de registros de cargas
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC CREATE TABLE IF NOT EXISTS dev_coc.bronze.normal_war_details_raw (
+# MAGIC     record VARIANT NOT NULL,
+# MAGIC     season STRING NOT NULL,
+# MAGIC     batch STRING NOT NULL,
+# MAGIC     file_key STRING NOT NULL,
+# MAGIC     file_sha256 STRING NOT NULL,
+# MAGIC     record_sha256 STRING NOT NULL,
+# MAGIC     loaded_at TIMESTAMP NOT NULL
+# MAGIC )
+# MAGIC USING DELTA
+# MAGIC COMMENT 'Observaciones detalladas de guerras normales finalizadas';
 
 # COMMAND ----------
 

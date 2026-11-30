@@ -1,3 +1,4 @@
+
 selectors:
   - name: normal_wars_daily
     description: >
@@ -6,6 +7,7 @@ selectors:
       ataques, cobertura y métricas analíticas.
     definition:
       union:
+        # Staging
         - method: fqn
           value: stg_normal_wars
           indirect_selection: buildable
@@ -18,6 +20,7 @@ selectors:
           value: stg_normal_war_details
           indirect_selection: buildable
 
+        # Silver
         - method: fqn
           value: clans
           indirect_selection: buildable
@@ -42,6 +45,7 @@ selectors:
           value: normal_war_attacks
           indirect_selection: buildable
 
+        # Gold
         - method: fqn
           value: dim_clan
           indirect_selection: buildable
@@ -78,6 +82,42 @@ selectors:
           value: player_war_performance
           indirect_selection: buildable
 
+        # Tests de Staging
+        - method: fqn
+          value: staging_cwl_keys
+
+        # Tests de Silver
+        - method: fqn
+          value: silver_normal_war_relationships
+
+        - method: fqn
+          value: silver_normal_war_reconciliation
+
+        - method: fqn
+          value: silver_normal_war_defense_quality
+
+        - method: fqn
+          value: silver_war_relationships
+
+        - method: fqn
+          value: silver_war_events_reconciliation
+
+        - method: fqn
+          value: silver_war_participants_reconciliation
+
+        # Tests de Gold
+        - method: fqn
+          value: gold_war_result_perspectives
+
+        - method: fqn
+          value: gold_war_attacks
+
+        - method: fqn
+          value: gold_war_player_participation
+
+        - method: fqn
+          value: gold_player_war_performance
+
   - name: cwl_monthly
     description: >
       Procesamiento mensual de CWL, incluyendo grupos,
@@ -85,6 +125,7 @@ selectors:
       analíticas compartidas.
     definition:
       union:
+        # Staging
         - method: fqn
           value: stg_groups
           indirect_selection: buildable
@@ -93,6 +134,7 @@ selectors:
           value: stg_cwl_wars
           indirect_selection: buildable
 
+        # Silver
         - method: fqn
           value: cwl_seasons
           indirect_selection: buildable
@@ -137,9 +179,43 @@ selectors:
           value: attacks_defenses
           indirect_selection: buildable
 
+        # Gold
         - method: path
           value: models/gold
           indirect_selection: buildable
+
+        # Tests de Staging
+        - method: fqn
+          value: staging_cwl_keys
+
+        # Tests de Silver
+        - method: fqn
+          value: silver_cwl_roster_reconciliation
+
+        - method: fqn
+          value: silver_reconciliation
+
+        - method: fqn
+          value: silver_war_relationships
+
+        - method: fqn
+          value: silver_war_events_reconciliation
+
+        - method: fqn
+          value: silver_war_participants_reconciliation
+
+        # Tests de Gold
+        - method: fqn
+          value: gold_war_result_perspectives
+
+        - method: fqn
+          value: gold_war_attacks
+
+        - method: fqn
+          value: gold_war_player_participation
+
+        - method: fqn
+          value: gold_player_war_performance
 
   - name: full_pipeline
     description: >

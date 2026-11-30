@@ -1,3 +1,10 @@
+{{ config(
+    materialized='incremental',
+    incremental_strategy='merge',
+    unique_key='id_clan',
+    on_schema_change='ignore'
+) }}
+
 with clan_lists as (
     select
         season,
@@ -77,6 +84,19 @@ clans as (
             rows between unbounded preceding and unbounded following
         ) as badge_url
     from observations
+),
+
+model_rows as (
+    {{ coc_changed_rows(
+        'clans',
+        'id_clan',
+        [
+            'clan_tag',
+            'clan_name',
+            'clan_level',
+            'badge_url'
+        ]
+    ) }}
 )
 
-select * from clans
+select * from model_rows

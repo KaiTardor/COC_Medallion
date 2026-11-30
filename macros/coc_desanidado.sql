@@ -26,6 +26,7 @@ from (
 {% macro coc_roster(groups_relation) %}
 select
     gc.season,
+    gc.id_group,
     gc.id_group_clan,
     m.value:tag::string as player_tag,
     m.value:name::string as player_name,

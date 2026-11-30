@@ -1,3 +1,10 @@
+{{ config(
+    materialized='incremental',
+    incremental_strategy='merge',
+    unique_key='id_coverage',
+    on_schema_change='ignore'
+) }}
+
 with staged_coverage as (
     select
         season,
@@ -90,6 +97,27 @@ coverage as (
     left join latest_success s
         on a.season = s.season
         and a.id_clan = s.id_clan
+),
+
+model_rows as (
+    {{ coc_changed_rows(
+        'coverage',
+        'id_coverage',
+        [
+            'season',
+            'id_clan',
+            'fetched_at_utc',
+            'status',
+            'error_reason',
+            'history_accessible',
+            'last_success_at_utc',
+            'wars_recovered',
+            'oldest_log_day',
+            'newest_log_day',
+            'history_reaches_month_start',
+            'coverage_status'
+        ]
+    ) }}
 )
 
-select * from coverage
+select * from model_rows

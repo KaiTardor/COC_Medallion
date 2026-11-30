@@ -1,3 +1,10 @@
+{{ config(
+    materialized='incremental',
+    incremental_strategy='merge',
+    unique_key='id_war_result',
+    on_schema_change='ignore'
+) }}
+
 with cwl_war_clans as (
     select
         id_war_clan,
@@ -169,6 +176,30 @@ war_results as (
         team_size,
         team_size * attacks_per_member as attacks_available
     from normal_sides
+),
+
+model_rows as (
+    {{ coc_changed_rows(
+        'war_results',
+        'id_war_result',
+        [
+            'war_type',
+            'id_war_clan',
+            'id_normal_war',
+            'id_clan',
+            'id_opponent_clan',
+            'attacks_used',
+            'stars',
+            'destruction_pct',
+            'result',
+            'id_cwl_war',
+            'id_group',
+            'round_number',
+            'month_start_date',
+            'team_size',
+            'attacks_available'
+        ]
+    ) }}
 )
 
-select * from war_results
+select * from model_rows

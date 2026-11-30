@@ -29,6 +29,9 @@ models:
       - name: id_group
         description: Id calculado a partir de la temporada y el grupo de origen.
         data_tests: [not_null, unique]
+      - name: group_source_hash
+        description: Huella SHA-256 de la captura de origen utilizada para detectar cambios.
+        data_tests: [not_null]
 
   - name: stg_cwl_wars
     description: >

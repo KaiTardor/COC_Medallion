@@ -120,6 +120,9 @@ models:
                 field: id_clan
       - name: clan_level_observed
         description: Nivel del clan en la captura del grupo.
+      - name: group_source_hash
+        description: Huella SHA-256 de la captura de origen utilizada para detectar cambios.
+        data_tests: [not_null]
 
   - name: cwl_roster
     description: >
@@ -153,6 +156,17 @@ models:
         description: Ayuntamiento registrado en la plantilla del grupo.
       - name: player_name_observed
         description: Nombre del jugador registrado en la plantilla del grupo.
+      - name: group_source_hash
+        description: Huella SHA-256 de la captura de origen utilizada para detectar cambios.
+        data_tests: [not_null]
+      - name: id_group
+        description: Identificador del grupo utilizado para el procesamiento incremental.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('cwl_groups')
+                field: id_group
 
   - name: cwl_wars
     description: >

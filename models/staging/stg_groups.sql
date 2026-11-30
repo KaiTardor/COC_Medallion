@@ -1,5 +1,7 @@
 with source as (
-    select record
+    select
+        record,
+        record_sha256
     from {{ source('cwl_bronze', 'groups') }}
 ),
 
@@ -10,7 +12,8 @@ renamed as (
         record:division_id::string as division_id,
         record:division_name::string as division_name,
         record:source_path::string as source_path,
-        record:payload as payload
+        record:payload as payload,
+        record_sha256 as group_source_hash
     from source
 ),
 

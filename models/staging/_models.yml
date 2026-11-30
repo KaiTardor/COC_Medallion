@@ -107,6 +107,12 @@ models:
       - name: end_time_utc
         description: Fecha y hora de cierre de la guerra.
 
+      - name: fetched_at_utc
+        description: >
+          Fecha UTC de extracción del historial de guerra.
+          Puede ser nula en los lotes históricos anteriores
+          a la exportación incremental.
+
       - name: result
         description: Resultado de la guerra desde el clan observado.
         data_tests:

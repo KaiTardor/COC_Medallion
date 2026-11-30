@@ -13,6 +13,7 @@ renamed as (
         record:clan_tag::string as clan_tag,
         record:opponent_tag::string as opponent_tag,
         record:end_time_utc::string::timestamp as end_time_utc,
+        record:fetched_at_utc::string::timestamp as fetched_at_utc,
         record:payload.result::string as result,
         record:payload.teamSize::integer as team_size,
         record:payload.attacksPerMember::integer as attacks_per_member,
@@ -48,6 +49,7 @@ latest_perspectives as (
     qualify row_number() over (
         partition by id_normal_war, id_clan
         order by
+            fetched_at_utc desc nulls last,
             loaded_at desc,
             record_sha256 desc
     ) = 1
@@ -60,6 +62,7 @@ wars as (
         clan_tag,
         opponent_tag,
         end_time_utc,
+        fetched_at_utc,
         result,
         team_size,
         attacks_per_member,

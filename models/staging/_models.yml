@@ -30,7 +30,8 @@ models:
         description: Id calculado a partir de la temporada y el grupo de origen.
         data_tests: [not_null, unique]
       - name: group_source_hash
-        description: Huella SHA-256 de la captura de origen utilizada para detectar cambios.
+        description: >
+          Huella SHA-256 del contenido de negocio del grupo, independiente de los metadatos de carga.
         data_tests: [not_null]
 
   - name: stg_cwl_wars
@@ -76,62 +77,86 @@ models:
 
   - name: stg_normal_wars
     description: >
-      Prepara el historial de las guerras normales de cada clan. Conserva el
-      resultado y las métricas desde la perspectiva del clan cuyo historial se
-      consultó. Calcula un Id común para reconocer el enfrentamiento
-      cuando aparece en los historiales de ambos clanes.
+      Prepara el historial de guerras normales.
+      Conserva la última observación disponible por
+      enfrentamiento y clan consultado, permitiendo
+      reconciliar ambas perspectivas en Silver.
+
+    data_tests:
+      - unique_key_columns:
+          arguments:
+            column_names: [id_normal_war, id_clan]
+
     columns:
       - name: season
         description: Mes de cierre UTC registrado en Bronze, en formato AAAA-MM.
         data_tests: [not_null]
+
       - name: war_id
         description: Id del enfrentamiento registrado en la captura de origen.
         data_tests: [not_null]
+
       - name: clan_tag
         description: Tag del clan cuyo historial se consultó.
         data_tests: [not_null]
+
       - name: opponent_tag
-        description: Tag del oponete del clan observado.
+        description: Tag del oponente del clan observado.
         data_tests: [not_null]
+
       - name: end_time_utc
         description: Fecha y hora de cierre de la guerra.
+
       - name: result
-        description: Resultado de la guerra desde el clan observado, con valores win, lose o tie.
+        description: Resultado de la guerra desde el clan observado.
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: [win, lose, tie]
+
       - name: team_size
-        description: Num de jugadores que puede alinear cada bando.
+        description: Número de jugadores que puede alinear cada bando.
+
       - name: attacks_per_member
-        description: Num de ataques permitidos por jugador alineado.
+        description: Número de ataques permitidos por jugador alineado.
+
       - name: attacks_used
         description: Cantidad de ataques realizados por el clan observado.
+
       - name: stars
         description: Estrellas del clan observado en el marcador final.
+
       - name: destruction_pct
         description: Porcentaje de destrucción del clan observado, de 0 a 100.
+
       - name: source_path
         description: Ruta del archivo del historial que contiene la entrada.
+
       - name: payload
-        description: JSON de la entrada del historial con los datos y el resumen de la guerra.
+        description: JSON original con los datos y el resumen de la guerra.
+
       - name: id_clan
         description: Id del clan cuyo historial se consultó.
         data_tests: [not_null]
+
       - name: id_opponent_clan
         description: Id del clan rival.
         data_tests: [not_null]
+
       - name: id_normal_war
         description: Id calculado con el cierre UTC y los tags ordenados.
         data_tests: [not_null]
+
       - name: end_time_key
-        description: Instante de cierre representado en microsegundos desde la época Unix, utilizado para calcular el ID.
+        description: Instante de cierre representado en microsegundos Unix.
+
       - name: clan_a_tag
         description: Primer tag al ordenar los dos clanes del enfrentamiento.
+
       - name: clan_b_tag
         description: Segundo tag al ordenar los dos clanes del enfrentamiento.
-
+         
   - name: stg_normal_war_coverage
     description: >
       Prepara y conserva el estado de las consultas del registro de los historiales 

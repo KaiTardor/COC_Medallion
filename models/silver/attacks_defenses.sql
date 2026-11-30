@@ -3,7 +3,7 @@
     incremental_strategy='merge',
     unique_key='id_attack',
     on_schema_change='ignore',
-    tmp_relation_type='table'
+    file_format='delta'
 ) }}
 
 -- depends_on: {{ ref('cwl_war_participants') }}
@@ -21,14 +21,24 @@ with war_inputs as (
 {{ coc_wars_to_process('id_cwl_war', ['payload']) }},
 
 participants as (
-    select id_cwl_war, id_participation, town_hall_level, attacks_payload
-    from ({{ coc_war_participants('selected_wars', wars_are_finished=true) }}) as extracted_participants
+    select
+        id_cwl_war,
+        id_participation,
+        town_hall_level,
+        attacks_payload
+    from (
+        {{ coc_war_participants('selected_wars', wars_are_finished=true) }}
+    ) as extracted_participants
 ),
 
 attackers as (
-    select id_cwl_war, id_participation, town_hall_level, attacks_payload
+    select
+        id_cwl_war,
+        id_participation,
+        town_hall_level,
+        attacks_payload
     from participants
-    where array_size(attacks_payload) > 0
+    where array_size(cast(attacks_payload as array<variant>)) > 0
 ),
 
 attack_rows as (
@@ -36,13 +46,13 @@ attack_rows as (
         p.id_cwl_war,
         p.id_participation as id_attacker_participation,
         p.town_hall_level as attacker_th,
-        {{ coc_id('player', ['a.value:defenderTag::varchar']) }} as id_defender_player,
-        a.value:"order"::integer as attack_order,
+        {{ coc_id('player', ['a.value:defenderTag::string']) }} as id_defender_player,
+        a.value:order::integer as attack_order,
         a.value:stars::integer as stars,
-        a.value:destructionPercentage::float as destruction_pct,
+        a.value:destructionPercentage::double as destruction_pct,
         a.value:duration::integer as duration
     from attackers p,
-        lateral flatten(input => p.attacks_payload) a
+        lateral variant_explode(p.attacks_payload) a
 ),
 
 attack_ids as (
@@ -70,7 +80,8 @@ classified as (
         a.destruction_pct,
         a.duration,
         case
-            when a.attacker_th is null or d.town_hall_level is null then null
+            when a.attacker_th is null
+                or d.town_hall_level is null then null
             when a.attacker_th > d.town_hall_level then 'down-hit'
             when a.attacker_th < d.town_hall_level then 'up-hit'
             else 'same-TH'

@@ -7,7 +7,7 @@ seasons as (
     select distinct
         id_season,
         season,
-        to_date(season || '-01', 'YYYY-MM-DD') as month_start_date
+        to_date(season || '-01', 'yyyy-MM-dd') as month_start_date
     from staged_groups
 )
 

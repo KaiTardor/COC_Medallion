@@ -3,7 +3,7 @@
     incremental_strategy='merge',
     unique_key='id_war_clan',
     on_schema_change='ignore',
-    tmp_relation_type='table'
+    file_format='delta'
 ) }}
 
 with finished_wars as (
@@ -30,12 +30,12 @@ scores as (
     select
         id_cwl_war,
         id_group,
-        {{ coc_id('clan', ['clan:tag::varchar']) }} as id_clan,
+        {{ coc_id('clan', ['clan:tag::string']) }} as id_clan,
         clan:attacks::integer as attacks_used,
         clan:stars::integer as stars,
         rival:stars::integer as opponent_stars,
-        clan:destructionPercentage::float as destruction_pct,
-        rival:destructionPercentage::float as opponent_destruction_pct
+        clan:destructionPercentage::double as destruction_pct,
+        rival:destructionPercentage::double as opponent_destruction_pct
     from sides
 ),
 
@@ -51,7 +51,8 @@ war_inputs as (
         s.opponent_destruction_pct
     from scores s
     left join {{ ref('group_clans') }} g
-        on s.id_group = g.id_group and s.id_clan = g.id_clan
+        on s.id_group = g.id_group
+        and s.id_clan = g.id_clan
 ),
 
 {{ coc_wars_to_process('id_cwl_war', [
@@ -71,7 +72,8 @@ war_clans as (
             when s.stars is null or s.opponent_stars is null then null
             when s.stars > s.opponent_stars then 'win'
             when s.stars < s.opponent_stars then 'lose'
-            when s.destruction_pct is null or s.opponent_destruction_pct is null then null
+            when s.destruction_pct is null
+                or s.opponent_destruction_pct is null then null
             when s.destruction_pct > s.opponent_destruction_pct then 'win'
             when s.destruction_pct < s.opponent_destruction_pct then 'lose'
             else 'tie'

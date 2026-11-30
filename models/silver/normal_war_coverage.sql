@@ -21,8 +21,10 @@ ranked_attempts as (
                 (status = 'ok') desc nulls last,
                 records_captured desc nulls last,
                 history_reaches_month_start desc nulls last,
-                oldest_log_day asc nulls last, newest_log_day desc nulls last,
-                status asc nulls last, error_reason asc nulls last
+                oldest_log_day asc nulls last,
+                newest_log_day desc nulls last,
+                status asc nulls last,
+                error_reason asc nulls last
         ) as attempt_rank
     from staged_coverage
 ),
@@ -36,11 +38,22 @@ latest_attempt as (
 successful_attempts as (
     select
         ranked_attempts.*,
-        max(case when history_reaches_month_start
-            and convert_timezone('UTC', fetched_at_utc)::date >=
-                dateadd(month, 1, to_date(season || '-01', 'YYYY-MM-DD'))
-            then 1 else 0 end
-        ) over (partition by season, id_clan) as has_complete_capture
+        max(
+            case
+                when history_reaches_month_start
+                    and unix_micros(fetched_at_utc) >=
+                        unix_date(
+                            add_months(
+                                to_date(season || '-01', 'yyyy-MM-dd'),
+                                1
+                            )
+                        ) * 86400000000L
+                then 1
+                else 0
+            end
+        ) over (
+            partition by season, id_clan
+        ) as has_complete_capture
     from ranked_attempts
     where status = 'ok'
 ),
@@ -48,7 +61,10 @@ successful_attempts as (
 latest_success as (
     select *
     from successful_attempts
-    qualify row_number() over (partition by season, id_clan order by attempt_rank) = 1
+    qualify row_number() over (
+        partition by season, id_clan
+        order by attempt_rank
+    ) = 1
 ),
 
 coverage as (
@@ -71,7 +87,9 @@ coverage as (
             else 'unknown'
         end as coverage_status
     from latest_attempt a
-    left join latest_success s on a.season = s.season and a.id_clan = s.id_clan
+    left join latest_success s
+        on a.season = s.season
+        and a.id_clan = s.id_clan
 )
 
 select * from coverage

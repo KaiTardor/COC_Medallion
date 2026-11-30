@@ -62,8 +62,9 @@ macros:
 
   - name: generate_schema_name
     description: >
-      Usa el esquema por capa en el target pro si el modelo define un esquema
-      personalizado. En los demás casos, usa el esquema del perfil.
+      Utiliza el esquema personalizado definido para cada capa.
+      Si no se especifica, utiliza el esquema del perfil.
+      La separación de entornos se realiza mediante catálogos.
     arguments:
       - name: custom_schema_name
         description: Esquema personalizado configurado en dbt_project.yml o en el recurso.

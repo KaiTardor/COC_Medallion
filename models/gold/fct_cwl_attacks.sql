@@ -3,7 +3,7 @@
     incremental_strategy='merge',
     unique_key='id_attack',
     on_schema_change='ignore',
-    tmp_relation_type='table'
+    file_format='delta'
 ) }}
 
 with attack_events as (
@@ -72,24 +72,40 @@ participants as (
         s.id_cwl_war,
         g.id_clan
     from cwl_war_participants p
-    inner join cwl_war_clans s on p.id_war_clan = s.id_war_clan
-    inner join group_clans g on s.id_group_clan = g.id_group_clan
+    inner join cwl_war_clans s
+        on p.id_war_clan = s.id_war_clan
+    inner join group_clans g
+        on s.id_group_clan = g.id_group_clan
 ),
 
 war_details as (
-    select w.id_cwl_war, w.id_group, m.month_start_date
+    select
+        w.id_cwl_war,
+        w.id_group,
+        m.month_start_date
     from cwl_wars w
-    inner join cwl_groups g on w.id_group = g.id_group
-    inner join cwl_seasons m on g.id_season = m.id_season
+    inner join cwl_groups g
+        on w.id_group = g.id_group
+    inner join cwl_seasons m
+        on g.id_season = m.id_season
 ),
 
--- Compare each input before joining each attack to its two participants.
 war_inputs as (
     select
         id_cwl_war,
         'attack' as input_type,
-        hash(id_attack, attack_order, id_attacker_participation, id_defender_participation,
-             matchup, stars, destruction_pct) as input_hash
+        sha2(
+            to_json(array(
+                cast(id_attack as string),
+                cast(attack_order as string),
+                cast(id_attacker_participation as string),
+                cast(id_defender_participation as string),
+                matchup,
+                cast(stars as string),
+                cast(destruction_pct as string)
+            )),
+            256
+        ) as input_hash
     from attack_events
 
     union all
@@ -97,7 +113,15 @@ war_inputs as (
     select
         id_cwl_war,
         'participant',
-        hash(id_participation, id_player, town_hall_level, id_clan)
+        sha2(
+            to_json(array(
+                cast(id_participation as string),
+                cast(id_player as string),
+                cast(town_hall_level as string),
+                cast(id_clan as string)
+            )),
+            256
+        )
     from participants
 
     union all
@@ -105,7 +129,13 @@ war_inputs as (
     select
         id_cwl_war,
         'war',
-        hash(id_group, month_start_date)
+        sha2(
+            to_json(array(
+                cast(id_group as string),
+                cast(month_start_date as string)
+            )),
+            256
+        )
     from war_details
 ),
 
@@ -139,10 +169,13 @@ attacks as (
         a.destruction_pct
     from selected_attacks a
     inner join participants p
-        on a.id_attacker_participation = p.id_participation and a.id_cwl_war = p.id_cwl_war
+        on a.id_attacker_participation = p.id_participation
+        and a.id_cwl_war = p.id_cwl_war
     inner join participants d
-        on a.id_defender_participation = d.id_participation and a.id_cwl_war = d.id_cwl_war
-    inner join war_details w on a.id_cwl_war = w.id_cwl_war
+        on a.id_defender_participation = d.id_participation
+        and a.id_cwl_war = d.id_cwl_war
+    inner join war_details w
+        on a.id_cwl_war = w.id_cwl_war
 ),
 
 model_rows as (

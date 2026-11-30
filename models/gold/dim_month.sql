@@ -10,7 +10,16 @@ normal_war_end_times as (
 ),
 
 normal_months as (
-    select cast(date_trunc('month', convert_timezone('UTC', end_time_utc)) as date) as month_start_date
+    select
+        trunc(
+            date_from_unix_date(
+                cast(
+                    floor(unix_micros(end_time_utc) / 86400000000L)
+                    as integer
+                )
+            ),
+            'month'
+        ) as month_start_date
     from normal_war_end_times
 ),
 
@@ -25,7 +34,7 @@ periods as (
 months as (
     select
         month_start_date,
-        to_char(month_start_date, 'YYYY-MM') as month_label,
+        date_format(month_start_date, 'yyyy-MM') as month_label,
         year(month_start_date) as year_number,
         month(month_start_date) as month_number
     from periods

@@ -1,8 +1,9 @@
 selectors:
   - name: normal_wars_daily
     description: >
-      Procesamiento diario de guerras normales,
-      cobertura, clanes y métricas analíticas afectadas.
+      Procesamiento diario de guerras normales, incluyendo
+      resultados colectivos, participaciones individuales,
+      ataques, cobertura y métricas analíticas.
     definition:
       union:
         - method: fqn
@@ -14,7 +15,15 @@ selectors:
           indirect_selection: buildable
 
         - method: fqn
+          value: stg_normal_war_details
+          indirect_selection: buildable
+
+        - method: fqn
           value: clans
+          indirect_selection: buildable
+
+        - method: fqn
+          value: players
           indirect_selection: buildable
 
         - method: fqn
@@ -26,7 +35,19 @@ selectors:
           indirect_selection: buildable
 
         - method: fqn
+          value: normal_war_participants
+          indirect_selection: buildable
+
+        - method: fqn
+          value: normal_war_attacks
+          indirect_selection: buildable
+
+        - method: fqn
           value: dim_clan
+          indirect_selection: buildable
+
+        - method: fqn
+          value: dim_player
           indirect_selection: buildable
 
         - method: fqn
@@ -38,7 +59,23 @@ selectors:
           indirect_selection: buildable
 
         - method: fqn
+          value: fct_war_attacks
+          indirect_selection: buildable
+
+        - method: fqn
+          value: fct_war_player_participation
+          indirect_selection: buildable
+
+        - method: fqn
           value: war_format_comparison
+          indirect_selection: buildable
+
+        - method: fqn
+          value: town_hall_matchups
+          indirect_selection: buildable
+
+        - method: fqn
+          value: player_war_performance
           indirect_selection: buildable
 
   - name: cwl_monthly

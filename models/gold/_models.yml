@@ -143,87 +143,6 @@ models:
       - name: attacks_available
         description: Cupo de un bando, calculado como tamaño por ataques permitidos por jugador.
 
-  - name: fct_cwl_attacks
-    description: >
-      Eventos de ataque de CWL con los jugadores y clanes de ambos bandos.
-      Conserva la secuencia, las estrellas, la destrucción y los ayuntamientos
-      observados en esa guerra. Permite estudiar el mismo evento desde la
-      perspectiva del atacante o del defensor.
-    columns:
-      - name: id_attack
-        description: Id del evento de ataque.
-        data_tests: [not_null, unique]
-      - name: id_cwl_war
-        description: Guerra CWL en la que se realizó el ataque.
-        data_tests: [not_null]
-      - name: attack_order
-        description: Posición del ataque en la secuencia registrada por la API.
-        data_tests: [not_null]
-      - name: id_group
-        description: Grupo en el que se disputó la guerra.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_cwl_group')
-                field: id_group
-      - name: month_start_date
-        description: Primer día del mes de la temporada CWL.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_month')
-                field: month_start_date
-      - name: id_attacker
-        description: Jugador que realizó el ataque.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('players')
-                field: id_player
-      - name: id_defender
-        description: Jugador cuya base recibió el ataque.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('players')
-                field: id_player
-      - name: id_attacker_clan
-        description: Clan al que representó el atacante en la guerra.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_clan')
-                field: id_clan
-      - name: id_defender_clan
-        description: Clan al que representó el defensor en la guerra.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_clan')
-                field: id_clan
-      - name: attacker_th
-        description: Nivel de ayuntamiento del atacante en esa guerra.
-      - name: defender_th
-        description: Nivel de ayuntamiento del defensor en esa guerra.
-      - name: matchup
-        description: >
-          Clasificación del cruce desde la perspectiva del atacante.
-          Los valores son down-hit, same-TH y up-hit. Queda nulo si falta un nivel.
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: [down-hit, same-TH, up-hit]
-      - name: stars
-        description: Estrellas obtenidas por el atacante.
-      - name: destruction_pct
-        description: Porcentaje de destrucción conseguido en el ataque, de 0 a 100.
-
   - name: cwl_round_performance
     description: >
       Balance CWL por grupo, clan y ronda. Las tasas y los acumulados se
@@ -415,74 +334,6 @@ models:
       - name: town_hall_level
         description: Ultimo nivel de ayuntamiento conocido.
 
-  - name: fct_cwl_player_participation
-    description: >
-      Una fila por jugador alineado en una guerra CWL.
-      Registra participacion, utilizacion de ataques,
-      rendimiento ofensivo y rendimiento defensivo.
-
-    columns:
-      - name: id_participation
-        data_tests:
-          - not_null
-          - unique
-          - relationships:
-              arguments:
-                to: ref('cwl_war_participants')
-                field: id_participation
-
-      - name: id_player
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_player')
-                field: id_player
-
-      - name: id_clan
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_clan')
-                field: id_clan
-
-      - name: id_group
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_cwl_group')
-                field: id_group
-
-      - name: id_cwl_war
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('cwl_wars')
-                field: id_cwl_war
-
-      - name: month_start_date
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_month')
-                field: month_start_date
-
-      - name: attacks_available
-        description: Ataques permitidos al jugador.
-        data_tests: [not_null]
-
-      - name: attacks_used
-        description: Ataques utilizados por el jugador.
-        data_tests: [not_null]
-
-      - name: attacks_unused
-        description: Ataques disponibles no utilizados.
-        data_tests: [not_null]
-
   - name: cwl_player_performance
     description: >
       Rendimiento individual por jugador, clan y grupo CWL.
@@ -543,3 +394,410 @@ models:
 
       - name: triple_rate_pct
         description: Porcentaje de ataques de tres estrellas.
+
+  - name: fct_war_attacks
+    description: >
+      Eventos individuales de ataque en guerras CWL y normales.
+      Relaciona los jugadores y clanes de ambos bandos y conserva
+      las métricas y niveles de ayuntamiento observados durante
+      el enfrentamiento.
+
+    data_tests:
+      - unique_key_columns:
+          arguments:
+            column_names: [id_war, attack_order]
+
+    columns:
+      - name: id_attack
+        description: Identificador del evento de ataque.
+        data_tests: [not_null, unique]
+
+      - name: war_type
+        description: Modalidad de guerra.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [cwl, normal]
+
+      - name: id_war
+        description: Identificador común del enfrentamiento.
+        data_tests: [not_null]
+
+      - name: id_cwl_war
+        description: Identificador de la guerra CWL.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('cwl_wars')
+                field: id_cwl_war
+
+      - name: id_normal_war
+        description: Identificador de la guerra normal.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('normal_wars')
+                field: id_normal_war
+
+      - name: attack_order
+        description: Orden del ataque dentro del enfrentamiento.
+        data_tests: [not_null]
+
+      - name: id_group
+        description: Grupo CWL. Nulo en guerras normales.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_cwl_group')
+                field: id_group
+
+      - name: month_start_date
+        description: Mes de referencia de la guerra.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_month')
+                field: month_start_date
+
+      - name: id_attacker
+        description: Jugador que realizó el ataque.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: id_player
+
+      - name: id_defender
+        description: Jugador cuya base recibió el ataque.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: id_player
+
+      - name: id_attacker_clan
+        description: Clan representado por el atacante.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_clan')
+                field: id_clan
+
+      - name: id_defender_clan
+        description: Clan representado por el defensor.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_clan')
+                field: id_clan
+
+      - name: attacker_th
+        description: Ayuntamiento del atacante durante la guerra.
+
+      - name: defender_th
+        description: Ayuntamiento del defensor durante la guerra.
+
+      - name: matchup
+        description: Dificultad relativa del ataque.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [down-hit, same-TH, up-hit]
+
+      - name: stars
+        description: Estrellas conseguidas en el ataque.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3]
+
+      - name: destruction_pct
+        description: Porcentaje de destrucción conseguido.
+
+      - name: duration
+        description: Duración del ataque en segundos.
+
+
+  - name: fct_war_player_participation
+    description: >
+      Participaciones individuales en guerras CWL y normales.
+      Incluye todos los jugadores alineados en enfrentamientos
+      con detalle disponible, aunque no hayan realizado ataques.
+      Conserva sus métricas de rendimiento ofensivo y defensivo.
+
+    data_tests:
+      - unique_key_columns:
+          arguments:
+            column_names: [id_war, id_player]
+
+    columns:
+      - name: id_participation
+        description: Identificador de la participación.
+        data_tests: [not_null, unique]
+
+      - name: war_type
+        description: Modalidad de guerra.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [cwl, normal]
+
+      - name: id_war
+        description: Identificador común del enfrentamiento.
+        data_tests: [not_null]
+
+      - name: id_cwl_war
+        description: Identificador de guerra CWL.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('cwl_wars')
+                field: id_cwl_war
+
+      - name: id_normal_war
+        description: Identificador de guerra normal.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('normal_wars')
+                field: id_normal_war
+
+      - name: id_player
+        description: Jugador alineado en la guerra.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: id_player
+
+      - name: id_clan
+        description: Clan representado por el jugador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_clan')
+                field: id_clan
+
+      - name: id_group
+        description: Grupo de competición CWL.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_cwl_group')
+                field: id_group
+
+      - name: month_start_date
+        description: Mes de referencia de la guerra.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_month')
+                field: month_start_date
+
+      - name: round_number
+        description: Ronda de CWL. Nula en guerras normales.
+
+      - name: town_hall_level
+        description: Ayuntamiento del jugador durante la guerra.
+
+      - name: map_position
+        description: Posición del jugador en la alineación.
+
+      - name: attacks_available
+        description: Ataques permitidos al jugador.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+
+      - name: attacks_used
+        description: Ataques realizados según la alineación.
+        data_tests: [not_null]
+
+      - name: attacks_unused
+        description: Ataques disponibles que no se utilizaron.
+        data_tests: [not_null]
+
+      - name: attacks_received
+        description: Defensas declaradas por la API.
+
+      - name: recorded_attacks
+        description: Eventos de ataque registrados.
+        data_tests: [not_null]
+
+      - name: scored_attacks
+        description: Ataques con estrellas informadas.
+        data_tests: [not_null]
+
+      - name: attack_stars
+        description: Suma de estrellas obtenidas en los ataques.
+
+      - name: attacks_with_destruction
+        description: Ataques con porcentaje de destrucción conocido.
+
+      - name: destruction_sum
+        description: Suma de porcentajes de destrucción.
+
+      - name: triples
+        description: Ataques que consiguieron tres estrellas.
+
+      - name: up_hits
+        description: Ataques contra ayuntamientos superiores.
+
+      - name: same_th_hits
+        description: Ataques contra ayuntamientos del mismo nivel.
+
+      - name: down_hits
+        description: Ataques contra ayuntamientos inferiores.
+
+      - name: recorded_defenses
+        description: Eventos de defensa registrados.
+        data_tests: [not_null]
+
+      - name: max_stars_conceded
+        description: Máximo de estrellas concedidas en una defensa.
+
+      - name: triples_conceded
+        description: Número de defensas que recibieron tres estrellas.
+
+  - name: player_war_performance
+    description: >
+      Rendimiento mensual de los jugadores por clan y modalidad.
+      Resume las participaciones observadas en guerras con
+      detalle individual disponible y permite comparar sus
+      métricas ofensivas y defensivas.
+
+    data_tests:
+      - unique_key_columns:
+          arguments:
+            column_names:
+              - war_type
+              - id_player
+              - id_clan
+              - month_start_date
+
+    columns:
+      - name: war_type
+        description: Modalidad de guerra.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [cwl, normal]
+
+      - name: id_player
+        description: Jugador analizado.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: id_player
+
+      - name: id_clan
+        description: Clan representado por el jugador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_clan')
+                field: id_clan
+
+      - name: month_start_date
+        description: Mes de referencia.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_month')
+                field: month_start_date
+
+      - name: wars_played
+        description: Guerras observadas en las que fue alineado.
+        data_tests: [not_null]
+
+      - name: attacks_available
+        description: Total de ataques permitidos.
+
+      - name: attacks_used
+        description: Total de ataques realizados.
+
+      - name: attacks_unused
+        description: Total de ataques desaprovechados.
+
+      - name: recorded_attacks
+        description: Eventos de ataque registrados.
+
+      - name: scored_attacks
+        description: Ataques con estrellas informadas.
+
+      - name: attack_stars
+        description: Suma de estrellas obtenidas en ataques.
+
+      - name: attacks_with_destruction
+        description: Ataques con destrucción informada.
+
+      - name: destruction_sum
+        description: Suma de porcentajes de destrucción.
+
+      - name: triples
+        description: Ataques que consiguieron tres estrellas.
+
+      - name: up_hits
+        description: Ataques contra ayuntamientos superiores.
+
+      - name: same_th_hits
+        description: Ataques contra ayuntamientos iguales.
+
+      - name: down_hits
+        description: Ataques contra ayuntamientos inferiores.
+
+      - name: attacks_received
+        description: Suma de defensas declaradas por la API cuando están informadas.
+
+      - name: wars_with_declared_defenses
+        description: Guerras con número de defensas declarado.
+
+      - name: recorded_defenses
+        description: Eventos individuales de defensa registrados.
+
+      - name: wars_with_scored_defense
+        description: Guerras con alguna defensa con estrellas informadas.
+
+      - name: max_stars_conceded_sum
+        description: Suma del máximo de estrellas concedidas por guerra.
+
+      - name: triples_conceded
+        description: Defensas registradas con tres estrellas concedidas.
+
+      - name: attack_usage_pct
+        description: Porcentaje de ataques disponibles utilizados.
+
+      - name: avg_stars
+        description: Media de estrellas por ataque con resultado conocido.
+
+      - name: avg_destruction_pct
+        description: Destrucción media por ataque.
+
+      - name: triple_rate_pct
+        description: Porcentaje de ataques puntuados con tres estrellas.
+
+      - name: avg_attacks_per_war
+        description: Media de ataques registrados por guerra observada.
+
+      - name: avg_max_stars_conceded
+        description: Media del máximo de estrellas concedidas por guerra con defensa puntuable.
+
+      - name: recorded_triples_conceded_pct
+        description: Porcentaje de defensas registradas que concedieron tres estrellas.

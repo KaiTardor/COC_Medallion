@@ -54,7 +54,8 @@ participations as (
         recorded_defenses,
         max_stars_conceded,
         triples_conceded
-    from {{ ref('fct_cwl_player_participation') }}
+    from {{ ref('fct_war_player_participation') }}
+    where war_type = 'cwl'
 ),
 
 registered_players as (

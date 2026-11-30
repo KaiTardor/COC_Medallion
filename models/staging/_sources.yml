@@ -17,3 +17,6 @@ sources:
 
       - name: normal_war_coverage
         identifier: normal_war_coverage_raw
+
+      - name: normal_war_details
+        identifier: normal_war_details_raw

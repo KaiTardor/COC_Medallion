@@ -6,7 +6,7 @@
     file_format='delta'
 ) }}
 
-with war_inputs as (
+with warlog as (
     select
         id_normal_war,
         end_time_utc,
@@ -25,15 +25,102 @@ with war_inputs as (
     from {{ ref('stg_normal_wars') }}
 ),
 
-{{ coc_wars_to_process('id_normal_war', ['clan_tag', 'war_id', 'payload']) }},
+details as (
+    select
+        id_normal_war,
+        end_time_utc,
+        clan_a_tag,
+        team_size,
+        attacks_per_member,
+        war_id,
+        payload
+    from {{ ref('stg_normal_war_details') }}
+),
+
+detail_perspectives as (
+    select
+        d.id_normal_war,
+        d.end_time_utc,
+        s.clan:tag::string as clan_tag,
+        d.clan_a_tag,
+        {{ coc_id('clan', ['s.clan:tag::string']) }} as id_clan,
+        {{ coc_id('clan', ['s.opponent:tag::string']) }} as id_opponent_clan,
+        d.team_size,
+        d.attacks_per_member,
+        d.war_id,
+        s.clan:attacks::integer as attacks_used,
+        s.clan:stars::integer as stars,
+        s.clan:destructionPercentage::double as destruction_pct,
+        parse_json(
+            to_json(
+                named_struct(
+                    'clan', s.clan,
+                    'opponent', s.opponent
+                )
+            )
+        ) as payload,
+        case
+            when s.clan:stars::integer >
+                s.opponent:stars::integer then 'win'
+            when s.clan:stars::integer <
+                s.opponent:stars::integer then 'lose'
+            when s.clan:destructionPercentage::double >
+                s.opponent:destructionPercentage::double then 'win'
+            when s.clan:destructionPercentage::double <
+                s.opponent:destructionPercentage::double then 'lose'
+            when s.clan:stars::integer =
+                s.opponent:stars::integer
+                and s.clan:destructionPercentage::double =
+                    s.opponent:destructionPercentage::double then 'tie'
+        end as result
+    from details d,
+        lateral inline(
+            array(
+                named_struct(
+                    'clan', d.payload:clan,
+                    'opponent', d.payload:opponent
+                ),
+                named_struct(
+                    'clan', d.payload:opponent,
+                    'opponent', d.payload:clan
+                )
+            )
+        ) s
+),
+
+war_inputs as (
+    select *
+    from warlog
+
+    union all
+
+    select d.*
+    from detail_perspectives d
+    left anti join warlog w
+        on d.id_normal_war = w.id_normal_war
+        and d.clan_tag = w.clan_tag
+),
+
+{{ coc_wars_to_process(
+    'id_normal_war',
+    ['clan_tag', 'war_id', 'payload', 'result']
+) }},
 
 captures as (
     select
         id_normal_war,
         end_time_utc,
         clan_tag = clan_a_tag as from_a,
-        if(clan_tag = clan_a_tag, id_clan, id_opponent_clan) as id_clan_a,
-        if(clan_tag = clan_a_tag, id_opponent_clan, id_clan) as id_clan_b,
+        if(
+            clan_tag = clan_a_tag,
+            id_clan,
+            id_opponent_clan
+        ) as id_clan_a,
+        if(
+            clan_tag = clan_a_tag,
+            id_opponent_clan,
+            id_clan
+        ) as id_clan_b,
         team_size,
         attacks_per_member,
         war_id,
@@ -42,7 +129,8 @@ captures as (
         destruction_pct,
         payload:clan.expEarned::integer as exp_earned,
         payload:opponent.stars::integer as opponent_stars,
-        payload:opponent.destructionPercentage::double as opponent_destruction_pct,
+        payload:opponent.destructionPercentage::double
+            as opponent_destruction_pct,
         result
     from selected_wars
 ),

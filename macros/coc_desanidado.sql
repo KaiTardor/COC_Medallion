@@ -40,20 +40,33 @@ from ({{ coc_group_clans(groups_relation) }}) as gc,
 {% endmacro %}
 
 
-{% macro coc_war_participants(wars_relation, wars_are_finished=false) %}
+{% macro coc_war_participants(
+    wars_relation,
+    wars_are_finished=false,
+    war_key='id_cwl_war'
+) %}
+
 with finished_wars as (
-    select season, id_cwl_war, round_number, payload
+    select
+        season,
+        {{ war_key }},
+        {% if war_key == 'id_cwl_war' %}
+            round_number,
+        {% endif %}
+        payload
     from {{ wars_relation }}
     {% if not wars_are_finished %}
-    where war_state = 'warEnded'
+        where war_state = 'warEnded'
     {% endif %}
 ),
 
 members as (
     select
         w.season,
-        w.id_cwl_war,
-        w.round_number,
+        w.{{ war_key }},
+        {% if war_key == 'id_cwl_war' %}
+            w.round_number,
+        {% endif %}
         s.col:tag::string as clan_tag,
         m.value:tag::string as player_tag,
         m.value:name::string as player_name,
@@ -76,10 +89,15 @@ members as (
 keyed_war_members as (
     select
         m.*,
-        {{ coc_id('participation', ['m.id_cwl_war', 'm.id_player']) }} as id_participation,
-        {{ coc_id('clan_war', ['m.id_cwl_war', 'm.id_clan']) }} as id_war_clan
+        {% if war_key == 'id_cwl_war' %}
+            {{ coc_id('participation', ['m.id_cwl_war', 'm.id_player']) }} as id_participation,
+            {{ coc_id('clan_war', ['m.id_cwl_war', 'm.id_clan']) }} as id_war_clan
+        {% else %}
+            {{ coc_id('normal_participation', ['m.id_normal_war', 'm.id_player']) }} as id_participation
+        {% endif %}
     from members m
 )
 
 select * from keyed_war_members
+
 {% endmacro %}

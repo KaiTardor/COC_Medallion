@@ -17,18 +17,55 @@ with roster as (
     ) as extracted_roster
 ),
 
-lineups as (
+cwl_dates as (
     select
-        id_player,
-        season,
-        player_tag,
-        player_name,
-        town_hall_level,
         id_cwl_war,
-        round_number
+        try_to_timestamp(
+            payload:endTime::string,
+            'yyyyMMdd\'T\'HHmmss.SSSX'
+        ) as observed_at_utc
+    from {{ ref('stg_cwl_wars') }}
+    where war_state = 'warEnded'
+),
+
+cwl_lineups as (
+    select
+        p.id_player,
+        p.season,
+        p.player_tag,
+        p.player_name,
+        p.town_hall_level,
+        w.observed_at_utc
     from (
         {{ coc_war_participants(ref('stg_cwl_wars')) }}
-    ) as extracted_participants
+    ) p
+    inner join cwl_dates w
+        on p.id_cwl_war = w.id_cwl_war
+),
+
+normal_dates as (
+    select
+        id_normal_war,
+        end_time_utc
+    from {{ ref('stg_normal_war_details') }}
+),
+
+normal_lineups as (
+    select
+        p.id_player,
+        p.season,
+        p.player_tag,
+        p.player_name,
+        p.town_hall_level,
+        w.end_time_utc as observed_at_utc
+    from (
+        {{ coc_war_participants(
+            ref('stg_normal_war_details'),
+            war_key='id_normal_war'
+        ) }}
+    ) p
+    inner join normal_dates w
+        on p.id_normal_war = w.id_normal_war
 ),
 
 observations as (
@@ -38,10 +75,8 @@ observations as (
         player_tag,
         player_name,
         town_hall_level,
-        id_cwl_war,
-        round_number,
-        1 as source_priority
-    from lineups
+        observed_at_utc
+    from cwl_lineups
 
     union all
 
@@ -51,9 +86,18 @@ observations as (
         player_tag,
         player_name,
         town_hall_level,
-        null,
-        null,
-        2
+        observed_at_utc
+    from normal_lineups
+
+    union all
+
+    select
+        id_player,
+        season,
+        player_tag,
+        player_name,
+        town_hall_level,
+        null::timestamp
     from roster
 ),
 
@@ -68,9 +112,7 @@ latest_names as (
         order by
             (player_name is null),
             season desc nulls last,
-            source_priority,
-            round_number desc nulls last,
-            id_cwl_war,
+            observed_at_utc desc nulls last,
             player_name
     ) = 1
 ),
@@ -85,10 +127,8 @@ latest_levels as (
         partition by id_player
         order by
             season desc nulls last,
-            source_priority,
-            round_number desc nulls last,
-            town_hall_level desc,
-            id_cwl_war
+            observed_at_utc desc nulls last,
+            town_hall_level desc
     ) = 1
 ),
 

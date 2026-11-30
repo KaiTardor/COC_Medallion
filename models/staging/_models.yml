@@ -160,3 +160,93 @@ models:
       - name: id_clan
         description: Id calculado a partir del tag del clan consultado.
         data_tests: [not_null]
+  - name: stg_normal_war_details
+    description: >
+      Prepara las capturas detalladas de guerras normales
+      finalizadas. Identifica ambos clanes y conserva la
+      última captura de cada enfrentamiento, incluyendo
+      sus alineaciones y ataques individuales.
+
+    columns:
+      - name: season
+        description: Mes UTC de finalización de la guerra.
+        data_tests: [not_null]
+
+      - name: war_id
+        description: Identificador natural de la guerra.
+        data_tests: [not_null, unique]
+
+      - name: clan_tag
+        description: Tag del clan observado.
+        data_tests: [not_null]
+
+      - name: opponent_tag
+        description: Tag del clan rival.
+        data_tests: [not_null]
+
+      - name: queried_clan_tag
+        description: Tag utilizado para consultar la API.
+        data_tests: [not_null]
+
+      - name: end_time_utc
+        description: Fecha y hora de finalización.
+        data_tests: [not_null]
+
+      - name: fetched_at_utc
+        description: Fecha y hora de extracción.
+        data_tests: [not_null]
+
+      - name: war_state
+        description: Estado de la guerra exportada.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [warEnded]
+
+      - name: team_size
+        description: Número de jugadores por bando.
+        data_tests: [not_null]
+
+      - name: attacks_per_member
+        description: Número de ataques disponibles por jugador.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2]
+
+      - name: source_path
+        description: Ruta de la captura original.
+
+      - name: payload
+        description: JSON completo de la guerra.
+        data_tests: [not_null]
+
+      - name: war_source_hash
+        description: Huella SHA-256 del registro original.
+        data_tests: [not_null]
+
+      - name: loaded_at
+        description: Fecha y hora de carga en Bronze.
+
+      - name: id_clan
+        description: Identificador del clan observado.
+        data_tests: [not_null]
+
+      - name: id_opponent_clan
+        description: Identificador del clan rival.
+        data_tests: [not_null]
+
+      - name: end_time_key
+        description: Instante de cierre en microsegundos Unix.
+
+      - name: clan_a_tag
+        description: Primer tag al ordenar ambos clanes.
+
+      - name: clan_b_tag
+        description: Segundo tag al ordenar ambos clanes.
+
+      - name: id_normal_war
+        description: Identificador compartido con las guerras normales.
+        data_tests: [not_null, unique]

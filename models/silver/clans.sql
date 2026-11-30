@@ -31,6 +31,14 @@ with clan_lists as (
         end_time_utc,
         array(payload:clan, payload:opponent)
     from {{ ref('stg_normal_wars') }}
+
+    union all
+
+    select
+        season,
+        end_time_utc,
+        array(payload:clan, payload:opponent)
+    from {{ ref('stg_normal_war_details') }}
 ),
 
 observations as (

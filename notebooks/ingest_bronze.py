@@ -17,10 +17,17 @@ from pyspark.sql import functions as F
 from delta.tables import DeltaTable
 
 dbutils.widgets.text("catalog", "dev_coc")
+dbutils.widgets.text("raw_catalog", "")
 dbutils.widgets.text("season", "2026-10")
 dbutils.widgets.text("batch", "lote_001")
 
 catalog = dbutils.widgets.get("catalog")
+
+raw_catalog = (
+    dbutils.widgets.get("raw_catalog").strip()
+    or catalog
+)
+
 season = dbutils.widgets.get("season")
 batch = dbutils.widgets.get("batch")
 
@@ -47,8 +54,14 @@ if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", season):
 if not re.fullmatch(r"lote_[0-9]+", batch):
     raise ValueError("Lote no válido")
 
+if not re.fullmatch(
+    r"[A-Za-z_][A-Za-z0-9_]*",
+    raw_catalog,
+):
+    raise ValueError("Catálogo RAW no válido")
+
 root = Path(
-    f"/Volumes/{catalog}/landing/raw_files/{season}/{batch}"
+    f"/Volumes/{raw_catalog}/landing/raw_files/{season}/{batch}"
 )
 
 ledger = f"{catalog}.bronze.coc_load_files"
@@ -108,18 +121,20 @@ for name, metadata in manifest["files"].items():
 
 # COMMAND ----------
 
-# MAGIC %sql
-# MAGIC CREATE TABLE IF NOT EXISTS dev_coc.bronze.normal_war_details_raw (
-# MAGIC     record VARIANT NOT NULL,
-# MAGIC     season STRING NOT NULL,
-# MAGIC     batch STRING NOT NULL,
-# MAGIC     file_key STRING NOT NULL,
-# MAGIC     file_sha256 STRING NOT NULL,
-# MAGIC     record_sha256 STRING NOT NULL,
-# MAGIC     loaded_at TIMESTAMP NOT NULL
-# MAGIC )
-# MAGIC USING DELTA
-# MAGIC COMMENT 'Observaciones detalladas de guerras normales finalizadas';
+spark.sql(f"""
+    CREATE TABLE IF NOT EXISTS
+        {catalog}.bronze.normal_war_details_raw (
+            record VARIANT NOT NULL,
+            season STRING NOT NULL,
+            batch STRING NOT NULL,
+            file_key STRING NOT NULL,
+            file_sha256 STRING NOT NULL,
+            record_sha256 STRING NOT NULL,
+            loaded_at TIMESTAMP NOT NULL
+        )
+    USING DELTA
+    COMMENT 'Observaciones detalladas de guerras normales finalizadas'
+""")
 
 # COMMAND ----------
 

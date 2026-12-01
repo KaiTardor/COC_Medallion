@@ -120,6 +120,9 @@ models:
                 field: id_clan
       - name: clan_level_observed
         description: Nivel del clan en la captura del grupo.
+      - name: group_source_hash
+        description: Huella SHA-256 de la captura de origen utilizada para detectar cambios.
+        data_tests: [not_null]
 
   - name: cwl_roster
     description: >
@@ -153,6 +156,17 @@ models:
         description: Ayuntamiento registrado en la plantilla del grupo.
       - name: player_name_observed
         description: Nombre del jugador registrado en la plantilla del grupo.
+      - name: group_source_hash
+        description: Huella SHA-256 de la captura de origen utilizada para detectar cambios.
+        data_tests: [not_null]
+      - name: id_group
+        description: Identificador del grupo utilizado para el procesamiento incremental.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('cwl_groups')
+                field: id_group
 
   - name: cwl_wars
     description: >
@@ -221,10 +235,10 @@ models:
           varias representaciones, se elige la primera en orden lexicográfico.
         data_tests: [not_null, unique]
       - name: observed_a
-        description: Se capturó el historial propio del clan A.
+        description: Se dispone de información colectiva del clan A procedente del historial o de una captura detallada.
         data_tests: [not_null]
       - name: attacks_used_a
-        description: Ataques declarados en el historial propio del clan A.
+        description: Ataques realizados por el clan A según las fuentes disponibles.
       - name: stars_a
         description: Estrellas finales del clan A.
       - name: destruction_pct_a
@@ -238,10 +252,10 @@ models:
               arguments:
                 values: [win, lose, tie]
       - name: observed_b
-        description: Se capturó el historial propio del clan B.
+        description: Se dispone de información colectiva del clan B procedente del historial o de una captura detallada.
         data_tests: [not_null]
       - name: attacks_used_b
-        description: Ataques declarados en el historial propio del clan B.
+        description: Ataques realizados por el clan B según las fuentes disponibles
       - name: stars_b
         description: Estrellas finales del clan B.
       - name: destruction_pct_b
@@ -429,3 +443,142 @@ models:
         description: Fecha UTC más reciente del historial en la última consulta correcta.
       - name: history_reaches_month_start
         description: Indica si la última consulta correcta alcanzó el primer día del mes.
+  - name: normal_war_participants
+    description: >
+      Jugadores alineados en guerras normales finalizadas con
+      detalle disponible. Conserva el clan, el ayuntamiento,
+      la posición y los ataques realizados y recibidos.
+
+    data_tests:
+      - unique_key_columns:
+          arguments:
+            column_names: [id_normal_war, id_player]
+
+    columns:
+      - name: id_participation
+        description: Id de la participación del jugador.
+        data_tests: [not_null, unique]
+
+      - name: id_normal_war
+        description: Guerra normal en la que participó.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('normal_wars')
+                field: id_normal_war
+
+      - name: id_clan
+        description: Clan por el que se alineó el jugador.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('clans')
+                field: id_clan
+
+      - name: id_player
+        description: Jugador alineado en la guerra.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('players')
+                field: id_player
+
+      - name: town_hall_level
+        description: Nivel de ayuntamiento durante la guerra.
+
+      - name: map_position
+        description: Posición del jugador en el mapa de su clan.
+
+      - name: attacks_used
+        description: Ataques realizados por el jugador.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2]
+
+      - name: attacks_received
+        description: Ataques recibidos por la base del jugador.
+
+      - name: player_name_observed
+        description: Nombre del jugador en la captura.
+
+      - name: war_source_hash
+        description: Huella utilizada para detectar cambios en la guerra.
+        data_tests: [not_null]
+
+
+  - name: normal_war_attacks
+    description: >
+      Eventos individuales de ataque y defensa en guerras normales.
+      Relaciona las participaciones de atacante y defensor y
+      conserva el resultado y la dificultad relativa del ataque.
+
+    data_tests:
+      - unique_key_columns:
+          arguments:
+            column_names: [id_normal_war, attack_order]
+
+    columns:
+      - name: id_attack
+        description: Id del ataque dentro de la guerra normal.
+        data_tests: [not_null, unique]
+
+      - name: id_normal_war
+        description: Guerra en la que se realizó el ataque.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('normal_wars')
+                field: id_normal_war
+
+      - name: id_attacker_participation
+        description: Participación del jugador atacante.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('normal_war_participants')
+                field: id_participation
+
+      - name: id_defender_participation
+        description: Participación del jugador defensor.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('normal_war_participants')
+                field: id_participation
+
+      - name: attack_order
+        description: Orden del ataque dentro de la guerra.
+        data_tests: [not_null]
+
+      - name: stars
+        description: Estrellas conseguidas en el ataque.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3]
+
+      - name: destruction_pct
+        description: Porcentaje de destrucción conseguido.
+
+      - name: duration
+        description: Duración del ataque en segundos.
+
+      - name: matchup
+        description: Dificultad relativa según los ayuntamientos.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['up-hit', 'same-TH', 'down-hit']
+
+      - name: war_source_hash
+        description: Huella utilizada para detectar cambios en la guerra.
+        data_tests: [not_null]

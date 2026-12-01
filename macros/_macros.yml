@@ -62,10 +62,33 @@ macros:
 
   - name: generate_schema_name
     description: >
-      Usa el esquema por capa en el target pro si el modelo define un esquema
-      personalizado. En los demás casos, usa el esquema del perfil.
+      Utiliza el esquema personalizado definido para cada capa.
+      Si no se especifica, utiliza el esquema del perfil.
+      La separación de entornos se realiza mediante catálogos.
     arguments:
       - name: custom_schema_name
         description: Esquema personalizado configurado en dbt_project.yml o en el recurso.
       - name: node
         description: Nodo que proporciona dbt como parte de la firma de la macro.
+
+  - name: coc_groups_to_process
+    description: >
+      Selecciona los grupos CWL nuevos o modificados
+      comparando la huella de origen con la almacenada
+      en la tabla de destino.
+    arguments:
+      - name: groups_relation
+        description: Relación que contiene los grupos de origen.
+
+  - name: coc_changed_rows
+    description: >
+      Selecciona los registros nuevos o modificados
+      mediante la comparación de sus atributos con
+      los registros existentes en destino.
+    arguments:
+      - name: rows_cte
+        description: CTE que contiene los registros calculados.
+      - name: unique_key
+        description: Clave única del modelo.
+      - name: compare_columns
+        description: Columnas utilizadas para detectar cambios.

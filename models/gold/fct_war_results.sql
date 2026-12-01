@@ -1,3 +1,10 @@
+{{ config(
+    materialized='incremental',
+    incremental_strategy='merge',
+    unique_key='id_war_result',
+    on_schema_change='ignore'
+) }}
+
 with cwl_war_clans as (
     select
         id_war_clan,
@@ -117,7 +124,7 @@ war_results as (
         {{ coc_id('war_result', ["'cwl'", 's.id_war_clan']) }} as id_war_result,
         'cwl' as war_type,
         s.id_war_clan,
-        null::number(20, 0) as id_normal_war,
+        null::decimal(20, 0) as id_normal_war,
         s.id_clan,
         rival.id_clan as id_opponent_clan,
         s.attacks_used,
@@ -132,17 +139,21 @@ war_results as (
         w.team_size * w.attacks_per_member as attacks_available
     from cwl_sides s
     inner join cwl_sides rival
-        on s.id_cwl_war = rival.id_cwl_war and s.id_war_clan <> rival.id_war_clan
-    inner join cwl_wars w on s.id_cwl_war = w.id_cwl_war
-    inner join cwl_groups g on w.id_group = g.id_group
-    inner join cwl_seasons m on g.id_season = m.id_season
+        on s.id_cwl_war = rival.id_cwl_war
+        and s.id_war_clan <> rival.id_war_clan
+    inner join cwl_wars w
+        on s.id_cwl_war = w.id_cwl_war
+    inner join cwl_groups g
+        on w.id_group = g.id_group
+    inner join cwl_seasons m
+        on g.id_season = m.id_season
 
     union all
 
     select
         {{ coc_id('war_result', ["'normal'", 'id_normal_war', 'id_clan']) }} as id_war_result,
         'normal' as war_type,
-        null::number(20, 0) as id_war_clan,
+        null::decimal(20, 0) as id_war_clan,
         id_normal_war,
         id_clan,
         id_opponent_clan,
@@ -150,13 +161,45 @@ war_results as (
         stars,
         destruction_pct,
         result,
-        null::number(20, 0) as id_cwl_war,
-        null::number(20, 0) as id_group,
+        null::decimal(20, 0) as id_cwl_war,
+        null::decimal(20, 0) as id_group,
         null::integer as round_number,
-        cast(date_trunc('month', convert_timezone('UTC', end_time_utc)) as date) as month_start_date,
+        trunc(
+            date_from_unix_date(
+                cast(
+                    floor(unix_micros(end_time_utc) / 86400000000L)
+                    as integer
+                )
+            ),
+            'month'
+        ) as month_start_date,
         team_size,
         team_size * attacks_per_member as attacks_available
     from normal_sides
+),
+
+model_rows as (
+    {{ coc_changed_rows(
+        'war_results',
+        'id_war_result',
+        [
+            'war_type',
+            'id_war_clan',
+            'id_normal_war',
+            'id_clan',
+            'id_opponent_clan',
+            'attacks_used',
+            'stars',
+            'destruction_pct',
+            'result',
+            'id_cwl_war',
+            'id_group',
+            'round_number',
+            'month_start_date',
+            'team_size',
+            'attacks_available'
+        ]
+    ) }}
 )
 
-select * from war_results
+select * from model_rows

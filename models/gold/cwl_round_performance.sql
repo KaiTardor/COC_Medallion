@@ -18,8 +18,9 @@ scored_cwl_attacks as (
         id_cwl_war,
         id_attacker_clan,
         stars
-    from {{ ref('fct_cwl_attacks') }}
-    where stars is not null
+    from {{ ref('fct_war_attacks') }}
+    where war_type = 'cwl'
+        and stars is not null
 ),
 
 attacks_by_war as (

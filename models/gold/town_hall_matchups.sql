@@ -1,5 +1,6 @@
 with attacks_with_known_th as (
     select
+        war_type,
         month_start_date,
         id_group,
         attacker_th,
@@ -7,9 +8,9 @@ with attacks_with_known_th as (
         matchup,
         stars,
         destruction_pct
-    from {{ ref('fct_cwl_attacks') }}
+    from {{ ref('fct_war_attacks') }}
     where attacker_th is not null
-      and defender_th is not null
+        and defender_th is not null
 ),
 
 cwl_groups as (
@@ -21,6 +22,7 @@ cwl_groups as (
 
 matchup_totals as (
     select
+        a.war_type,
         a.month_start_date,
         g.id_division,
         a.attacker_th,
@@ -29,12 +31,19 @@ matchup_totals as (
         count(*) as attacks,
         count(a.stars) as scored_attacks,
         sum(a.stars) as attack_stars,
-        count(case when a.stars = 3 then 1 end) as triples,
+        count_if(a.stars = 3) as triples,
         count(a.destruction_pct) as attacks_with_destruction,
         sum(a.destruction_pct) as destruction_sum
     from attacks_with_known_th a
-    inner join cwl_groups g on a.id_group = g.id_group
-    group by a.month_start_date, g.id_division, a.attacker_th, a.defender_th, a.matchup
+    left join cwl_groups g
+        on a.id_group = g.id_group
+    group by
+        a.war_type,
+        a.month_start_date,
+        g.id_division,
+        a.attacker_th,
+        a.defender_th,
+        a.matchup
 )
 
 select * from matchup_totals

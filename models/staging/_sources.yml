@@ -2,14 +2,21 @@ version: 2
 
 sources:
   - name: cwl_bronze
-    database: "{{ env_var('DBT_COC_BRONZE_DB') }}"
-    schema: BRONZE
+    database: "{{ target.database }}"
+    schema: bronze
+
     tables:
       - name: groups
-        identifier: CWL_GROUPS_RAW
+        identifier: cwl_groups_raw
+
       - name: wars
-        identifier: CWL_WARS_RAW
+        identifier: cwl_wars_raw
+
       - name: normal_wars
-        identifier: NORMAL_WARS_RAW
+        identifier: normal_wars_raw
+
       - name: normal_war_coverage
-        identifier: NORMAL_WAR_COVERAGE_RAW
+        identifier: normal_war_coverage_raw
+
+      - name: normal_war_details
+        identifier: normal_war_details_raw

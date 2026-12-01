@@ -13,7 +13,7 @@ with war_results as (
 
 normal_coverage as (
     select
-        to_date(season || '-01', 'YYYY-MM-DD') as month_start_date,
+        to_date(season || '-01', 'yyyy-MM-dd') as month_start_date,
         id_clan,
         coverage_status
     from {{ ref('normal_war_coverage') }}

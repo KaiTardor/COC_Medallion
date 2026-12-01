@@ -3,7 +3,7 @@
     incremental_strategy='merge',
     unique_key='id_cwl_war',
     on_schema_change='ignore',
-    tmp_relation_type='table'
+    file_format='delta'
 ) }}
 
 with war_inputs as (

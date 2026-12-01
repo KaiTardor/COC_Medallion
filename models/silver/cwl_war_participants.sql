@@ -3,7 +3,7 @@
     incremental_strategy='merge',
     unique_key='id_participation',
     on_schema_change='ignore',
-    tmp_relation_type='table'
+    file_format='delta'
 ) }}
 
 with war_inputs as (
@@ -26,10 +26,15 @@ participants as (
         id_player,
         town_hall_level,
         map_position,
-        coalesce(array_size(attacks_payload), 0) as attacks_used,
+        coalesce(
+            array_size(cast(attacks_payload as array<variant>)),
+            0
+        ) as attacks_used,
         attacks_received,
         player_name as player_name_observed
-    from ({{ coc_war_participants('selected_wars', wars_are_finished=true) }}) as extracted_participants
+    from (
+        {{ coc_war_participants('selected_wars', wars_are_finished=true) }}
+    ) as extracted_participants
 ),
 
 model_rows as (

@@ -21,6 +21,7 @@ with warlog as (
         stars,
         destruction_pct,
         payload,
+        payload:clan.expEarned::integer as exp_earned,
         result
     from {{ ref('stg_normal_wars') }}
 ),
@@ -59,6 +60,7 @@ detail_perspectives as (
                 )
             )
         ) as payload,
+        s.clan:expEarned::integer as exp_earned,
         case
             when s.clan:stars::integer >
                 s.opponent:stars::integer then 'win'
@@ -89,21 +91,49 @@ detail_perspectives as (
 ),
 
 war_inputs as (
-    select *
-    from warlog
+    select
+        d.id_normal_war,
+        d.end_time_utc,
+        d.clan_tag,
+        d.clan_a_tag,
+        d.id_clan,
+        d.id_opponent_clan,
+        d.team_size,
+        d.attacks_per_member,
+        d.war_id,
+        coalesce(d.attacks_used, w.attacks_used) as attacks_used,
+        coalesce(d.stars, w.stars) as stars,
+        coalesce(d.destruction_pct, w.destruction_pct)
+            as destruction_pct,
+        d.payload,
+        coalesce(w.exp_earned, d.exp_earned) as exp_earned,
+        coalesce(d.result, w.result) as result
+    from detail_perspectives d
+    left join warlog w
+        on d.id_normal_war = w.id_normal_war
+        and d.clan_tag = w.clan_tag
 
     union all
 
-    select d.*
-    from detail_perspectives d
-    left anti join warlog w
-        on d.id_normal_war = w.id_normal_war
-        and d.clan_tag = w.clan_tag
+    select w.*
+    from warlog w
+    left anti join detail_perspectives d
+        on w.id_normal_war = d.id_normal_war
+        and w.clan_tag = d.clan_tag
 ),
 
 {{ coc_wars_to_process(
     'id_normal_war',
-    ['clan_tag', 'war_id', 'payload', 'result']
+    [
+        'clan_tag',
+        'war_id',
+        'payload',
+        'result',
+        'attacks_used',
+        'stars',
+        'destruction_pct',
+        'exp_earned'
+    ]
 ) }},
 
 captures as (
@@ -127,7 +157,7 @@ captures as (
         attacks_used,
         stars,
         destruction_pct,
-        payload:clan.expEarned::integer as exp_earned,
+        exp_earned,
         payload:opponent.stars::integer as opponent_stars,
         payload:opponent.destructionPercentage::double
             as opponent_destruction_pct,

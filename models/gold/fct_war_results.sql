@@ -127,7 +127,7 @@ war_results as (
         null::decimal(20, 0) as id_normal_war,
         s.id_clan,
         rival.id_clan as id_opponent_clan,
-        s.attacks_used,
+        case when q.id_cwl_war is null then s.attacks_used end as attacks_used,
         s.stars,
         s.destruction_pct,
         s.result,
@@ -136,7 +136,9 @@ war_results as (
         w.round_number,
         m.month_start_date,
         w.team_size,
-        w.team_size * w.attacks_per_member as attacks_available
+        case
+            when q.id_cwl_war is null then w.team_size * w.attacks_per_member
+        end as attacks_available
     from cwl_sides s
     inner join cwl_sides rival
         on s.id_cwl_war = rival.id_cwl_war
@@ -147,6 +149,8 @@ war_results as (
         on w.id_group = g.id_group
     inner join cwl_seasons m
         on g.id_season = m.id_season
+    left join {{ ref('stg_cwl_wars_quarantine') }} q
+        on s.id_cwl_war = q.id_cwl_war
 
     union all
 

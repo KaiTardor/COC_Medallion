@@ -3,8 +3,11 @@
     incremental_strategy='merge',
     unique_key='id_attack',
     on_schema_change='ignore',
-    file_format='delta'
+    file_format='delta',
+    pre_hook="{{ coc_remove_quarantined_cwl_wars() }}"
 ) }}
+
+-- depends_on: {{ ref('stg_cwl_wars_quarantine') }}
 
 with cwl_attack_events as (
     select

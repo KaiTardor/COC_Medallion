@@ -112,7 +112,7 @@ models:
                 to: ref('dim_clan')
                 field: id_clan
       - name: attacks_used
-        description: Num de ataques realizados por el bando observado.
+        description: Ataques realizados por el bando. Queda nulo en guerras CWL en cuarentena.
       - name: stars
         description: Estrellas del bando en el marcador final.
       - name: destruction_pct
@@ -141,7 +141,7 @@ models:
       - name: team_size
         description: Num de jugadores que puede alinear cada bando.
       - name: attacks_available
-        description: Cupo de un bando, calculado como tamaño por ataques permitidos por jugador.
+        description: Cupo de un bando, nulo en guerras CWL en cuarentena. Se calcula como tamaño por ataques permitidos por jugador.
 
   - name: cwl_round_performance
     description: >

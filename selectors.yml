@@ -134,6 +134,10 @@ selectors:
           value: stg_cwl_wars
           indirect_selection: buildable
 
+        - method: fqn
+          value: stg_cwl_wars_quarantine
+          indirect_selection: buildable
+
         # Silver
         - method: fqn
           value: cwl_seasons
@@ -216,6 +220,9 @@ selectors:
 
         - method: fqn
           value: gold_player_war_performance
+
+        - method: fqn
+          value: gold_cwl_quarantined_war_results
 
   - name: full_pipeline
     description: >

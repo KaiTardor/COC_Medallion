@@ -20,3 +20,14 @@ sources:
 
       - name: normal_war_details
         identifier: normal_war_details_raw
+
+  - name: coc_control
+    database: "{{ target.database }}"
+    schema: control
+
+    tables:
+      - name: clan_war_recovery_requests
+        identifier: clan_war_recovery_requests
+
+      - name: clan_tracking
+        identifier: clan_tracking

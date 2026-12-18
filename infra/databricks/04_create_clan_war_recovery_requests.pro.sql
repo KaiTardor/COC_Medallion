@@ -1,5 +1,8 @@
 -- Cola persistente de recuperaciones históricas de guerras normales
--- por clan. Idempotente por clan: una sola fila por clan_tag.
+-- por clan.
+-- Nota: Databricks no trata PRIMARY KEY/UNIQUE como restricciones
+-- obligatorias; la unicidad de clan_tag se garantiza con MERGE
+-- (WHEN MATCHED THEN DO NOTHING) en el registro idempotente.
 
 CREATE TABLE IF NOT EXISTS pro_coc.control.clan_war_recovery_requests (
     request_id string not null,
@@ -26,11 +29,12 @@ CREATE TABLE IF NOT EXISTS pro_coc.control.clan_war_recovery_requests (
     last_error_code string,
     last_error_message string,
 
-    created_at timestamp not null,
-    updated_at timestamp not null,
+    run_id string,
+    claim_expires_at timestamp,
+    last_recovered_month string,
 
-    constraint pk_clan_war_recovery_requests primary key (request_id),
-    constraint uq_clan_war_recovery_requests unique (clan_tag)
+    created_at timestamp not null,
+    updated_at timestamp not null
 )
 using delta
 comment 'Solicitudes de recuperación histórica de guerras normales por clan';

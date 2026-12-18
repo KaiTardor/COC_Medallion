@@ -2,7 +2,7 @@
 -- por clan.
 -- Nota: Databricks no trata PRIMARY KEY/UNIQUE como restricciones
 -- obligatorias; la unicidad de clan_tag se garantiza con MERGE
--- (WHEN MATCHED THEN DO NOTHING) en el registro idempotente.
+-- (rama WHEN MATCHED sin efecto) en el registro idempotente.
 
 CREATE TABLE IF NOT EXISTS pro_coc.control.clan_war_recovery_requests (
     request_id string not null,

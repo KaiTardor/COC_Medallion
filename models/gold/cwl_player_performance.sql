@@ -33,6 +33,7 @@ war_results as (
         id_clan
     from {{ ref('fct_war_results') }}
     where war_type = 'cwl'
+        and attacks_available is not null
 ),
 
 participations as (

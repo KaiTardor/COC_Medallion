@@ -25,6 +25,9 @@ counts as (
     inner join {{ ref('cwl_wars') }} w on s.id_cwl_war = w.id_cwl_war
     left join lineups l on s.id_war_clan = l.id_war_clan
     left join attacks a on s.id_war_clan = a.id_war_clan
+    left join {{ ref('stg_cwl_wars_quarantine') }} q
+        on s.id_cwl_war = q.id_cwl_war
+    where q.id_cwl_war is null
 ),
 
 mismatches as (

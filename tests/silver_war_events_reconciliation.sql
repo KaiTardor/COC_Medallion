@@ -2,8 +2,10 @@ with cwl_wars as (
     select
         id_cwl_war,
         payload
-    from {{ ref('stg_cwl_wars') }}
-    where war_state = 'warEnded'
+    from {{ ref('stg_cwl_wars') }} w
+    left anti join {{ ref('stg_cwl_wars_quarantine') }} q
+        on w.id_cwl_war = q.id_cwl_war
+    where w.war_state = 'warEnded'
 ),
 
 normal_wars as (

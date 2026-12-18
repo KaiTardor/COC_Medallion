@@ -70,3 +70,13 @@ from {{ rows_cte }} r
 inner join wars_to_process w
     on r.{{ war_key }} = w.{{ war_key }}
 {% endmacro %}
+
+{% macro coc_remove_quarantined_cwl_wars() %}
+{% if is_incremental() %}
+delete from {{ this }}
+where id_cwl_war in (
+    select id_cwl_war
+    from {{ ref('stg_cwl_wars_quarantine') }}
+)
+{% endif %}
+{% endmacro %}

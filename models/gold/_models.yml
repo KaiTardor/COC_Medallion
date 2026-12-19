@@ -801,3 +801,19 @@ models:
 
       - name: recorded_triples_conceded_pct
         description: Porcentaje de defensas registradas que concedieron tres estrellas.
+
+  - name: clan_recovery_status
+    description: "Public recovery status (sanitized). No operational fields."
+    columns:
+      - name: clan_tag
+        tests: [not_null, unique]
+      - name: recovery_status
+        tests: [not_null]
+
+  - name: clan_tracking_status
+    description: "Public active tracking status (sanitized)."
+    columns:
+      - name: clan_tag
+        tests: [not_null, unique]
+      - name: tracking_status
+        tests: [not_null]

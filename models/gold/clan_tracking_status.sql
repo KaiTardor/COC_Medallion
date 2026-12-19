@@ -1,4 +1,4 @@
-{{ config(enabled=target.database == 'dev_coc', tags=['dev_clan_status']) }}
+{{ config(enabled=true) }}
 
 select
     clan_tag,

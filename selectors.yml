@@ -82,6 +82,14 @@ selectors:
           value: player_war_performance
           indirect_selection: buildable
 
+        - method: fqn
+          value: clan_tracking_status
+          indirect_selection: buildable
+
+        - method: fqn
+          value: clan_recovery_status
+          indirect_selection: buildable
+
         # Tests de Staging
         - method: fqn
           value: staging_cwl_keys

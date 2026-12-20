@@ -1,8 +1,10 @@
--- Cola persistente de recuperaciones históricas de guerras normales
--- por clan.
+-- Cola persistente de recuperaciones históricas por clan y modalidad
+-- (guerras normales y CWL).
 -- Nota: Databricks no trata PRIMARY KEY/UNIQUE como restricciones
--- obligatorias; la unicidad de clan_tag se garantiza con MERGE
+-- obligatorias; la unicidad lógica clan_tag + kind se garantiza con MERGE
 -- (rama WHEN MATCHED sin efecto) en el registro idempotente.
+-- kind distingue warlog (guerras normales) y cwl; las filas anteriores
+-- a la migración se marcan como warlog.
 
 CREATE TABLE IF NOT EXISTS dev_coc.control.clan_war_recovery_requests (
     request_id string not null,
@@ -34,7 +36,9 @@ CREATE TABLE IF NOT EXISTS dev_coc.control.clan_war_recovery_requests (
     last_recovered_month string,
 
     created_at timestamp not null,
-    updated_at timestamp not null
+    updated_at timestamp not null,
+
+    kind string
 )
 using delta
 comment 'Solicitudes de recuperación histórica de guerras normales por clan';

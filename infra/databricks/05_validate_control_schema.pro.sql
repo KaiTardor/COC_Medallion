@@ -4,10 +4,10 @@ DESCRIBE TABLE pro_coc.control.pipeline_runs;
 
 DESCRIBE TABLE pro_coc.control.clan_war_recovery_requests;
 
--- Debe devolver 0 filas: no puede haber dos solicitudes para un clan.
-SELECT clan_tag, count(*) AS filas
+-- Debe devolver 0 filas: no puede haber dos solicitudes para un clan y modalidad.
+SELECT clan_tag, coalesce(kind, 'warlog') AS kind, count(*) AS filas
 FROM pro_coc.control.clan_war_recovery_requests
-GROUP BY clan_tag
+GROUP BY clan_tag, coalesce(kind, 'warlog')
 HAVING count(*) > 1;
 
 -- Debe devolver 2 filas TIMESTAMP/YES: el registro inserta ambos a null

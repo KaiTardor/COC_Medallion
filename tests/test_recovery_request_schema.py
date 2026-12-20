@@ -6,6 +6,7 @@ from pathlib import Path
 INFRA = Path(__file__).resolve().parents[1] / "infra" / "databricks"
 
 # Esquema esperado de clan_war_recovery_requests, en el orden real DEV/PRO.
+# kind se añade con ALTER TABLE (al final) y distingue warlog/cwl.
 # last_attempt_at y next_attempt_at son TIMESTAMP anulables: el registro
 # inserta null AS last_attempt_at / null AS next_attempt_at y la
 # reclamación/reapertura escriben o anulan next_attempt_at.
@@ -32,6 +33,7 @@ EXPECTED_COLUMNS = [
     "last_recovered_month string",
     "created_at timestamp not null",
     "updated_at timestamp not null",
+    "kind string",
 ]
 
 
